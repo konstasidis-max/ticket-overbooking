@@ -15,8 +15,8 @@ class RoleRepository:
         return self.db.scalar(stmt)
 
     def get_by_name(self, name: str) -> Role | None:
-        normalized = name.strip()
-        stmt = select(Role).where(Role.name == normalized)
+        normalized_name = name.strip()
+        stmt = select(Role).where(Role.name == normalized_name)
         return self.db.scalar(stmt)
 
     def list_all(self) -> list[Role]:
@@ -24,7 +24,12 @@ class RoleRepository:
         return list(self.db.scalars(stmt).all())
 
     def create(self, name: str, description: str | None = None) -> Role:
-        role = Role(name=name.strip(), description=description)
+        normalized_name = name.strip()
+        normalized_description = description.strip() if description is not None else None
+        if normalized_description == "":
+            normalized_description = None
+
+        role = Role(name=normalized_name, description=normalized_description)
         self.db.add(role)
         self.db.flush()
         return role
